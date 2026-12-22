@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Carlys</title>
+  <style>
+    :root {
+      --bg: #04060d;
+      --card: rgba(9, 13, 26, 0.78);
+      --border: rgba(226, 234, 255, 0.16);
+      --text: #f2f5fc;
+      --muted: #a6b4d4;
+      --moon-glow: #ebe2ce;
+      --moon-halo: rgba(224, 214, 194, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: clamp(18px, 4vw, 44px);
+      background:
+        radial-gradient(circle at 78% 14%, rgba(224, 214, 194, 0.15), transparent 40%),
+        radial-gradient(circle at 20% 85%, rgba(68, 92, 148, 0.16), transparent 52%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .moonlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 82% 13%, rgba(235, 226, 206, 0.13) 0%, rgba(235, 226, 206, 0.04) 30%, transparent 62%);
+    }
+
+    .moon {
+      position: fixed;
+      top: 5%;
+      right: 7%;
+      width: clamp(86px, 12vw, 128px);
+      height: clamp(86px, 12vw, 128px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fcf8ef, var(--moon-glow) 65%, #b8ae9c 100%);
+      box-shadow: 0 0 36px var(--moon-halo), 0 0 90px rgba(214, 205, 188, 0.14);
+      opacity: 0.78;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      padding: clamp(30px, 6vw, 56px) clamp(24px, 5vw, 52px);
+      border-radius: 30px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 28px 85px rgba(0, 0, 0, 0.7);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: clamp(0.8rem, 1.5vw, 0.92rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--moon-glow);
+      opacity: 0.9;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 6.5vw, 3.2rem);
+      line-height: 1.12;
+      margin-bottom: 22px;
+      text-shadow: 0 0 26px rgba(232, 222, 200, 0.2);
+    }
+
+    .hero-box {
+      min-height: 165px;
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-message {
+      font-size: clamp(1.22rem, 3.4vw, 1.55rem);
+      line-height: 1.82;
+      color: var(--text);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      margin-left: 3px;
+      vertical-align: -0.15em;
+      background: var(--moon-glow);
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .controls {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 16px 26px;
+      font-size: clamp(1rem, 2.5vw, 1.1rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    #startBtn {
+      flex: 1 1 260px;
+      background: linear-gradient(135deg, #f2e9d6, #c4b79e);
+      color: #0d111c;
+      box-shadow: 0 10px 30px rgba(224, 214, 194, 0.2);
+    }
+
+    #muteBtn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      min-width: 148px;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .lines {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .line {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      font-size: clamp(1.06rem, 2.7vw, 1.24rem);
+      line-height: 1.72;
+      color: var(--muted);
+    }
+
+    .line.visible {
+      opacity: 1;
+      transform: translateY(0);
+      color: var(--text);
+    }
+
+    .photo-wrap {
+      margin-top: 8px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .photo-wrap.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .photo-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 540px;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    .photo-caption {
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(6, 9, 18, 0.65);
+    }
+
+    .status {
+      margin-top: 22px;
+      font-size: clamp(0.88rem, 2vw, 0.98rem);
+      color: var(--muted);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="moonlight" aria-hidden="true"></div>
+  <div class="moon" aria-hidden="true"></div>
+
+  <main class="card">
+    <span class="tag">Feliz Navidad · Bajo la luna</span>
+    <h1>Para Carlys</h1>
+
+    <div class="hero-box">
+      <p class="hero-message">
+        <span id="typedMessage"></span><span class="cursor" id="cursor" aria-hidden="true"></span>
+      </p>
+    </div>
+
+    <div class="controls">
+      <button id="startBtn" type="button">✦ Reproducir mensaje</button>
+      <button id="muteBtn" type="button" aria-pressed="false">Silenciar</button>
+    </div>
+
+    <section class="lines" id="lines">
+      <p class="line">Que esta noche iluminada te recuerde lo importante que eres para mí.</p>
+      <p class="line">Hoy, mañana y siempre: aquí estoy para cuidarte y hacerte sonreír.</p>
+    </section>
+
+    <figure class="photo-wrap" id="photoWrap">
+      <img id="memoryPhoto" src="./1000854648.jpg" alt="Recuerdo tierno para Carlys" />
+      <figcaption class="photo-caption">✦ Nuestro recuerdo · Feliz Navidad, Carlys</figcaption>
+    </figure>
+
+    <p class="status" id="status">Toca el botón para iniciar el mensaje y el sonido.</p>
+  </main>
+
+  <script>
+    const FULL_MESSAGE =
+      'En el momento que decidiste decirme tus sentimientos por mí fue lo mejor que me pudo pasar este año y fue el mejor regalo que pudiste haberme dado. Esta Navidad será la mejor de muchos tiempos y será gracias a ti; te amo mucho y espero nunca terminar esta relación contigo. Deseo que seas feliz y si en algún momento no lo eres yo me encargaré de hacerte feliz. Te deseo una muy feliz Navidad, te amo mucho, Carlys.';
+
+    const startBtn = document.getElementById('startBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const typedEl = document.getElementById('typedMessage');
+    const cursorEl = document.getElementById('cursor');
+    const statusEl = document.getElementById('status');
+    const photoWrap = document.getElementById('photoWrap');
+    const memoryPhoto = document.getElementById('memoryPhoto');
+    const lines = Array.from(document.querySelectorAll('.line'));
+
+    let audioCtx = null;
+    let masterGain = null;
+    let arpTimer = null;
+    let typeTimer = null;
+    let lineTimers = [];
+    let isMuted = false;
+
+    memoryPhoto.addEventListener('error', () => {
+      statusEl.textContent = 'No se encontró 1000854648.jpg en la raíz del repositorio.';
+    });
+
+    function playSoftNote(freq, duration = 2.4, peak = 0.08) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + duration);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function startGentleMusic() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(isMuted ? 0.0001 : 0.75, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (arpTimer) return;
+
+      const pattern = [
+        261.63, 329.63, 392.00, 493.88,
+        220.00, 261.63, 329.63, 392.00,
+        174.61, 220.00, 261.63, 349.23,
+        196.00, 246.94, 293.66, 392.00
+      ];
+      let stepIndex = 0;
+
+      playSoftNote(pattern[0], 2.8, 0.09);
+      stepIndex = 1;
+
+      arpTimer = setInterval(() => {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const note = pattern[stepIndex % pattern.length];
+        playSoftNote(note, 2.6, 0.085);
+        stepIndex += 1;
+      }, 650);
+    }
+
+    function clearAnimations() {
+      if (typeTimer) {
+        clearTimeout(typeTimer);
+        typeTimer = null;
+      }
+      lineTimers.forEach((id) => clearTimeout(id));
+      lineTimers = [];
+      lines.forEach((el) => el.classList.remove('visible'));
+      photoWrap.classList.remove('visible');
+    }
+
+    function startProgressiveMessage() {
+      clearAnimations();
+      typedEl.textContent = '';
+      cursorEl.style.display = 'inline-block';
+
+      let index = 0;
+      const baseDelay = 48;
+
+      function step() {
+        if (index < FULL_MESSAGE.length) {
+          const char = FULL_MESSAGE[index];
+          typedEl.textContent += char;
+          index += 1;
+
+          let delay = baseDelay;
+          if (char === ',' || char === ';') delay = 190;
+          if (char === '.') delay = 360;
+
+          typeTimer = setTimeout(step, delay);
+        } else {
+          cursorEl.style.display = 'none';
+          lines.forEach((el, i) => {
+            const id = setTimeout(() => el.classList.add('visible'), 400 + i * 1400);
+            lineTimers.push(id);
+          });
+          const photoTimer = setTimeout(() => {
+            photoWrap.classList.add('visible');
+            if (memoryPhoto.complete && memoryPhoto.naturalWidth === 0) {
+              statusEl.textContent = 'Mensaje listo · Revisa que 1000854648.jpg esté subida en la raíz.';
+            } else {
+              statusEl.textContent = 'Mensaje y recuerdo completados.';
+            }
+          }, 400 + lines.length * 1400 + 500);
+          lineTimers.push(photoTimer);
+        }
+      }
+
+      step();
+    }
+
+    startBtn.addEventListener('click', () => {
+      startGentleMusic();
+      startProgressiveMessage();
+      startBtn.textContent = '✦ Reiniciar mensaje';
+      statusEl.textContent = isMuted
+        ? 'Escribiendo mensaje · Sonido silenciado.'
+        : 'Escribiendo mensaje · Sonido ambiente activo.';
+    });
+
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      muteBtn.setAttribute('aria-pressed', String(isMuted));
+      muteBtn.textContent = isMuted ? 'Activar sonido' : 'Silenciar';
+
+      if (masterGain && audioCtx) {
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(isMuted ? 0.0001 : 0.75, now, 0.12);
+      }
+      statusEl.textContent = isMuted ? 'Sonido silenciado.' : 'Sonido ambiente activo.';
+    });
+  </script>
+</body>
+</html>
